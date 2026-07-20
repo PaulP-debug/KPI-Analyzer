@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent KPI Batch Calculator</title>
+<style>
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f2f4f7;
+    margin:0;
+    padding:20px;
+}
+.page{
+    max-width:1280px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:1fr 320px;
+    gap:22px;
+    align-items:start;
+}
+.container{
+    background:#fff;
+    padding:36px;
+    border-radius:16px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.12);
+    min-width:0;
+}
+.sidebar{
+    background:#fff;
+    padding:24px 24px 28px;
+    border-radius:16px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.12);
+    position:sticky;
+    top:20px;
+}
+h1{
+    text-align:center;
+    color:#004080;
+    margin-bottom:5px;
+}
+.subtitle{
+    text-align:center;
+    color:#666;
+    margin-bottom:22px;
+    font-size:14px;
+}
+.field-hint{
+    font-size:12px;
+    color:#888;
+    margin-top:6px;
+    line-height:1.5;
+}
+textarea{
+    width:100%;
+    min-height:220px;
+    padding:14px;
+    border:1px solid #d0d0d0;
+    border-radius:10px;
+    font-size:13.5px;
+    font-family:"Consolas","Menlo",monospace;
+    box-sizing:border-box;
+    resize:vertical;
+}
+textarea:focus{
+    border-color:#007bff;
+    box-shadow:0 0 0 3px rgba(0,123,255,0.1);
+    outline:none;
+}
+.module-tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:20px;
+    border-bottom:2px solid #e6e9ef;
+}
+.module-tabs button{
+    padding:10px 20px;
+    border:none;
+    background:transparent;
+    color:#888;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    border-radius:8px 8px 0 0;
+    margin-bottom:-2px;
+    border-bottom:2px solid transparent;
+}
+.module-tabs button:hover{
+    color:#004080;
+    background:#f5f8ff;
+}
+.module-tabs button.active{
+    color:#007bff;
+    border-bottom:2px solid #007bff;
+    background:#f0f4ff;
+}
+.module-badge{
+    display:inline-block;
+    background:#e8f0ff;
+    color:#004080;
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    padding:3px 10px;
+    border-radius:20px;
+    margin-left:8px;
+    vertical-align:middle;
+}
+.col-order{
+    background:#f0f4ff;
+    border-left:4px solid #007bff;
+    padding:12px 16px;
+    border-radius:0 8px 8px 0;
+    font-size:13px;
+    color:#004080;
+    margin-bottom:16px;
+    line-height:1.7;
+}
+.col-order b{color:#003366;}
+.buttons{
+    margin-top:18px;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+button{
+    padding:13px 22px;
+    border:none;
+    border-radius:10px;
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+}
+.calc{background:#007bff;}
+.reset{background:#dc3545;}
+.copy{background:#28a745;}
+button:disabled{background:#b8c2cc;cursor:not-allowed;}
+.error-box{
+    margin-top:16px;
+    background:#f8d7da;
+    color:#721c24;
+    border-left:4px solid #dc3545;
+    padding:12px 16px;
+    border-radius:0 8px 8px 0;
+    font-size:13px;
+    display:none;
+    white-space:pre-line;
+}
+.results-wrap{
+    margin-top:28px;
+    overflow-x:auto;
+    display:none;
+}
+.results-wrap table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+    min-width:860px;
+}
+th, td{
+    padding:10px 12px;
+    border-bottom:1px solid #eee;
+    text-align:left;
+    white-space:nowrap;
+}
+th{
+    background:#f0f4ff;
+    color:#004080;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    position:sticky;
+    top:0;
+}
+td.num, th.num{text-align:right;}
+tr:nth-child(even) td{background:#fafbfd;}
+.total-cell{font-weight:700;color:#155724;}
+.summary-bar{
+    margin-top:16px;
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    font-size:13px;
+    color:#555;
+}
+.summary-bar b{color:#004080;}
+.section-heading{
+    color:#004080;
+    font-size:16px;
+    margin:30px 0 4px;
+}
+/* ── Sidebar ─────────────────────────────────────────── */
+.sidebar h2{
+    color:#004080;
+    font-size:16px;
+    margin:0 0 4px;
+    text-align:center;
+}
+.sidebar .sidebar-sub{
+    text-align:center;
+    font-size:12px;
+    color:#888;
+    margin-bottom:16px;
+}
+.formula-box{
+    background:#f0f4ff;
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:12px;
+    color:#333;
+    line-height:1.6;
+    margin-bottom:18px;
+}
+.formula-box b{color:#004080;}
+.kpi-block{margin-bottom:18px;}
+.kpi-block h3{
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:#555;
+    margin:0 0 6px;
+}
+.kpi-table{width:100%;border-collapse:collapse;font-size:12px;}
+.kpi-table td{padding:5px 6px;border-bottom:1px solid #f0f0f0;}
+.kpi-table td:last-child{text-align:right;font-weight:600;color:#555;}
+@media(max-width:1080px){
+    .page{grid-template-columns:1fr;}
+    .sidebar{position:static;}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<div class="container">
+
+<h1>Agent KPI Batch Calculator</h1>
+<div class="subtitle">Paste rows copied from Excel to score multiple agents at once</div>
+
+<div class="module-tabs">
+    <button type="button" class="tab-btn active" data-module="all" onclick="switchModule('all')">All Modules</button>
+    <button type="button" class="tab-btn" data-module="events" onclick="switchModule('events')">Events Team</button>
+</div>
+
+<div class="col-order">
+    Paste columns in this exact order (tab-separated, as copied straight from Excel):<br>
+    <b>Name</b> → <b>Total Days Available</b> → <b>Total Tickets</b> → <b>Average First Response Time (min)</b> → <b>Average Handling Time (min)</b> → <b>Rating</b> → <b>QA</b>
+</div>
+
+<textarea id="pasteArea" placeholder="Paste your Excel rows here, e.g.:
+Juan Dela Cruz	22	1200	32	48	4.7	92
+Maria Santos	20	980	41	55	4.9	100
+..."></textarea>
+<div class="field-hint">
+    You can include or omit a header row — it's detected automatically and skipped.
+    Rows with missing or non-numeric values will be flagged instead of blocking the whole batch.
+</div>
+
+<div class="buttons">
+    <button class="calc" onclick="runBatch()">Calculate All</button>
+    <button class="copy" id="copyBtn" onclick="copyResults()" disabled>Copy Results</button>
+    <button class="reset" onclick="resetAll()">Reset</button>
+</div>
+
+<div id="errorBox" class="error-box"></div>
+
+<div id="resultsWrap" class="results-wrap">
+    <table id="resultsTable">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th class="num">Days Available</th>
+            <th class="num">Total Tickets</th>
+            <th class="num">Avg Tickets/Day</th>
+            <th class="num">Avg FRT (min)</th>
+            <th class="num">Avg AHT (min)</th>
+            <th class="num">Rating</th>
+            <th class="num">QA</th>
+            <th class="num">Ticket pts</th>
+            <th class="num">FRT pts</th>
+            <th class="num">AHT pts</th>
+            <th class="num">Rating pts</th>
+            <th class="num">QA pts</th>
+            <th class="num">Total KPI Points</th>
+            <th class="num">Rank</th>
+        </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+    </table>
+    <div class="summary-bar" id="summaryBar"></div>
+
+    <h2 class="section-heading">Ranking (highest to lowest KPI points)</h2>
+    <div class="field-hint" style="margin-bottom:12px;">Ranked by Total KPI Points.</div>
+    <table id="rankTable">
+        <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Name</th>
+            <th class="num">Total KPI Points</th>
+        </tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+    </table>
+</div>
+
+</div>
+
+<div class="sidebar">
+    <h2>KPI Points Guide<span class="module-badge" id="sidebarModuleBadge">All Modules</span></h2>
+    <div class="sidebar-sub">Points from each category are added together for the Total KPI Points</div>
+
+    <div class="formula-box">
+        <b>Per agent</b><br>
+        Avg Tickets/Day = Total Tickets ÷ Days Available<br><br>
+        <b>Total KPI Points</b> =<br>
+        Ticket pts + FRT pts + AHT pts + QA pts + Rating pts
+    </div>
+
+    <!-- All Modules: Tickets/Day, FRT, AHT -->
+    <div class="kpi-block" id="block-tickets-all">
+        <h3>Average Tickets Per Day</h3>
+        <table class="kpi-table">
+            <tr><td>100+</td><td>1.00</td></tr>
+            <tr><td>~90</td><td>0.95</td></tr>
+            <tr><td>~80</td><td>0.90</td></tr>
+            <tr><td>~70</td><td>0.85</td></tr>
+            <tr><td>~60</td><td>0.70</td></tr>
+            <tr><td>~50</td><td>0.60</td></tr>
+            <tr><td>~40</td><td>0.50</td></tr>
+            <tr><td>Below 40</td><td>0.30</td></tr>
+        </table>
+    </div>
+
+    <div class="kpi-block" id="block-frt-all">
+        <h3>Average First Response Time</h3>
+        <table class="kpi-table">
+            <tr><td>~30 min</td><td>1.00</td></tr>
+            <tr><td>~35 min</td><td>0.95</td></tr>
+            <tr><td>~40 min</td><td>0.90</td></tr>
+            <tr><td>~50 min</td><td>0.80</td></tr>
+            <tr><td>~60 min</td><td>0.70</td></tr>
+            <tr><td>60 min +</td><td>0.50</td></tr>
+        </table>
+    </div>
+
+    <div class="kpi-block" id="block-aht-all">
+        <h3>Average Handling Time</h3>
+        <table class="kpi-table">
+            <tr><td>~40 min</td><td>1.00</td></tr>
+            <tr><td>~50 min</td><td>0.95</td></tr>
+            <tr><td>~60 min</td><td>0.90</td></tr>
+            <tr><td>~80 min</td><td>0.80</td></tr>
+            <tr><td>100 min +</td><td>0.50</td></tr>
+        </table>
+    </div>
+
+    <!-- Events Team: Tickets/Day, FRT, AHT (hidden by default) -->
+    <div class="kpi-block" id="block-tickets-events" style="display:none;">
+        <h3>Average Tickets Per Day <span style="text-transform:none;font-weight:400;">(Events)</span></h3>
+        <table class="kpi-table">
+            <tr><td>20+</td><td>1.00</td></tr>
+            <tr><td>15 – 19.99</td><td>0.90</td></tr>
+            <tr><td>10 – 14.99</td><td>0.85</td></tr>
+            <tr><td>Below 10</td><td>0.70</td></tr>
+        </table>
+    </div>
+
+    <div class="kpi-block" id="block-frt-events" style="display:none;">
+        <h3>Average First Response Time <span style="text-transform:none;font-weight:400;">(Events)</span></h3>
+        <table class="kpi-table">
+            <tr><td>5 min or less</td><td>1.00</td></tr>
+            <tr><td>&gt;5 – 6 min</td><td>0.95</td></tr>
+            <tr><td>&gt;6 – 7 min</td><td>0.90</td></tr>
+            <tr><td>&gt;7 – 8 min</td><td>0.80</td></tr>
+            <tr><td>&gt;8 – 9 min</td><td>0.70</td></tr>
+            <tr><td>&gt;9 min</td><td>0.50</td></tr>
+        </table>
+    </div>
+
+    <div class="kpi-block" id="block-aht-events" style="display:none;">
+        <h3>Average Handling Time <span style="text-transform:none;font-weight:400;">(Events)</span></h3>
+        <table class="kpi-table">
+            <tr><td>5 min or less</td><td>1.00</td></tr>
+            <tr><td>&gt;5 – 6 min</td><td>0.95</td></tr>
+            <tr><td>&gt;6 – 7 min</td><td>0.90</td></tr>
+            <tr><td>&gt;7 – 8 min</td><td>0.80</td></tr>
+            <tr><td>&gt;8 – 9 min</td><td>0.70</td></tr>
+            <tr><td>&gt;9 min</td><td>0.50</td></tr>
+        </table>
+    </div>
+
+    <div class="kpi-block">
+        <h3>Quality Assurance</h3>
+        <table class="kpi-table">
+            <tr><td>100</td><td>1.10</td></tr>
+            <tr><td>90 – 99</td><td>1.00</td></tr>
+            <tr><td>85 – 89</td><td>0.90</td></tr>
+            <tr><td>80 – 84</td><td>0.80</td></tr>
+            <tr><td>75 – 79</td><td>0.70</td></tr>
+            <tr><td>70 – 74</td><td>0.50</td></tr>
+            <tr><td>Below 70</td><td>0.30</td></tr>
+        </table>
+    </div>
+
+    <div class="kpi-block">
+        <h3>Player Rating</h3>
+        <table class="kpi-table">
+            <tr><td>5.0</td><td>1.60</td></tr>
+            <tr><td>4.9 – 4.99</td><td>1.50</td></tr>
+            <tr><td>4.8 – 4.89</td><td>1.40</td></tr>
+            <tr><td>4.7 – 4.79</td><td>1.30</td></tr>
+            <tr><td>4.6 – 4.69</td><td>1.25</td></tr>
+            <tr><td>4.5 – 4.59</td><td>1.20</td></tr>
+            <tr><td>4.3 – 4.49</td><td>1.10</td></tr>
+            <tr><td>4.1 – 4.29</td><td>1.05</td></tr>
+            <tr><td>4.0 – 4.09</td><td>1.00</td></tr>
+            <tr><td>3.8 – 3.99</td><td>0.95</td></tr>
+            <tr><td>3.7 – 3.79</td><td>0.85</td></tr>
+            <tr><td>3.6 – 3.69</td><td>0.70</td></tr>
+            <tr><td>3.0 – 3.59</td><td>0.50</td></tr>
+            <tr><td>Below 3.0</td><td>0.20</td></tr>
+        </table>
+    </div>
+</div>
+
+</div>
+
+<script>
+
+function frtPoints(min){
+    if(min<=30) return 1;
+    if(min<=35) return 0.95;
+    if(min<=40) return 0.9;
+    if(min<=50) return 0.8;
+    if(min<=60) return 0.7;
+    return 0.5;
+}
+function artPoints(min){
+    if(min<=40) return 1;
+    if(min<=50) return 0.95;
+    if(min<=60) return 0.9;
+    if(min<=80) return 0.8;
+    return 0.5;
+}
+function qaPoints(qa){
+    if(qa>=100) return 1.1;
+    if(qa>=90) return 1;
+    if(qa>=85) return 0.9;
+    if(qa>=80) return 0.8;
+    if(qa>=75) return 0.7;
+    if(qa>=70) return 0.5;
+    return 0.3;
+}
+function ratingPoints(r){
+    if(r>=5) return 1.6;
+    if(r>=4.9) return 1.5;
+    if(r>=4.8) return 1.4;
+    if(r>=4.7) return 1.3;
+    if(r>=4.6) return 1.25;
+    if(r>=4.5) return 1.2;
+    if(r>=4.3) return 1.1;
+    if(r>=4.1) return 1.05;
+    if(r>=4.0) return 1;
+    if(r>=3.8) return 0.95;
+    if(r>=3.7) return 0.85;
+    if(r>=3.6) return 0.7;
+    if(r>=3.0) return 0.5;
+    return 0.2;
+}
+// Average tickets per day. "100+" and downward tiers; below the lowest
+// named tier (40) falls to the bottom score.
+function ticketPoints(avg){
+    if(avg>=100) return 1;
+    if(avg>=90) return 0.95;
+    if(avg>=80) return 0.9;
+    if(avg>=70) return 0.85;
+    if(avg>=60) return 0.7;
+    if(avg>=50) return 0.6;
+    if(avg>=40) return 0.5;
+    return 0.3;
+}
+
+// ── EVENTS TEAM scoring (separate from the All Modules functions above) ──
+// FRT and AHT share the same tier table for the Events module.
+function frtAhtPointsEvents(min){
+    if(min<=5) return 1;
+    if(min<=6) return 0.95;
+    if(min<=7) return 0.9;
+    if(min<=8) return 0.8;
+    if(min<=9) return 0.7;
+    return 0.5;
+}
+// Avg tickets/day for Events. Note: the bottom tier is treated as
+// "below 10" (there is no numeric gap between the 10-15 tier and it).
+function ticketPointsEvents(avg){
+    if(avg>=20) return 1;
+    if(avg>=15) return 0.9;
+    if(avg>=10) return 0.85;
+    return 0.7;
+}
+
+function num(v){
+    return v.toLocaleString("en-PH",{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function splitRow(line){
+    // Prefer tab (native Excel paste). Fall back to comma if no tabs found.
+    if(line.indexOf("\t") !== -1) return line.split("\t");
+    return line.split(",");
+}
+
+function looksLikeHeader(cols){
+    // If "Total Days Available" column isn't numeric, treat first row as a header row.
+    const val = (cols[1] || "").replace(/,/g,"").trim();
+    return val !== "" && isNaN(Number(val));
+}
+
+let lastResults = [];
+let currentModule = "all"; // "all" | "events"
+
+function switchModule(mod){
+    if(mod === currentModule) return;
+    currentModule = mod;
+
+    document.querySelectorAll(".tab-btn").forEach(btn=>{
+        btn.classList.toggle("active", btn.dataset.module === mod);
+    });
+
+    const isEvents = mod === "events";
+    document.getElementById("block-tickets-all").style.display  = isEvents ? "none" : "block";
+    document.getElementById("block-frt-all").style.display      = isEvents ? "none" : "block";
+    document.getElementById("block-aht-all").style.display      = isEvents ? "none" : "block";
+    document.getElementById("block-tickets-events").style.display = isEvents ? "block" : "none";
+    document.getElementById("block-frt-events").style.display     = isEvents ? "block" : "none";
+    document.getElementById("block-aht-events").style.display     = isEvents ? "block" : "none";
+    document.getElementById("sidebarModuleBadge").textContent = isEvents ? "Events Team" : "All Modules";
+
+    // Results were scored under the previous module's rules — clear them
+    // so nothing stale is left on screen implying the wrong scoring was used.
+    resetResultsOnly();
+}
+
+function resetResultsOnly(){
+    document.getElementById("errorBox").style.display = "none";
+    document.getElementById("errorBox").textContent = "";
+    document.getElementById("resultsBody").innerHTML = "";
+    document.getElementById("resultsWrap").style.display = "none";
+    document.getElementById("copyBtn").disabled = true;
+    lastResults = [];
+}
+
+function runBatch(){
+    const raw = document.getElementById("pasteArea").value;
+    const errorBox = document.getElementById("errorBox");
+    const resultsWrap = document.getElementById("resultsWrap");
+    const body = document.getElementById("resultsBody");
+    const copyBtn = document.getElementById("copyBtn");
+
+    errorBox.style.display = "none";
+    errorBox.textContent = "";
+    body.innerHTML = "";
+    resultsWrap.style.display = "none";
+    copyBtn.disabled = true;
+    lastResults = [];
+
+    const lines = raw.split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>0);
+    if(lines.length === 0){
+        errorBox.textContent = "Paste at least one row of agent data first.";
+        errorBox.style.display = "block";
+        return;
+    }
+
+    let rows = lines.map(splitRow);
+    if(looksLikeHeader(rows[0])){
+        rows = rows.slice(1);
+    }
+    if(rows.length === 0){
+        errorBox.textContent = "No data rows found after the header.";
+        errorBox.style.display = "block";
+        return;
+    }
+
+    const problems = [];
+    const results = [];
+
+    rows.forEach((cols, i)=>{
+        const rowNum = i + 1;
+        const name       = (cols[0] || "").trim();
+        const daysRaw    = (cols[1] || "").replace(/,/g,"").trim();
+        const ticketsRaw = (cols[2] || "").replace(/,/g,"").trim();
+        const frtRaw     = (cols[3] || "").trim();
+        const ahtRaw     = (cols[4] || "").trim();
+        const ratingRaw  = (cols[5] || "").trim();
+        const qaRaw      = (cols[6] || "").trim();
+
+        if(cols.length < 7){
+            problems.push(`Row ${rowNum} ("${name || "unnamed"}"): expected 7 columns, found ${cols.length}. Skipped.`);
+            return;
+        }
+
+        const days    = Number(daysRaw);
+        const tickets = Number(ticketsRaw);
+        const frt     = Number(frtRaw);
+        const aht     = Number(ahtRaw);
+        const rating  = Number(ratingRaw);
+        const qa      = Number(qaRaw);
+
+        if(!name || [days, tickets, frt, aht, rating, qa].some((v,idx) => [daysRaw,ticketsRaw,frtRaw,ahtRaw,ratingRaw,qaRaw][idx]==="" || isNaN(v))){
+            problems.push(`Row ${rowNum} ("${name || "unnamed"}"): missing or non-numeric value(s). Skipped.`);
+            return;
+        }
+
+        if(days <= 0){
+            problems.push(`Row ${rowNum} ("${name}"): Days Available must be greater than 0. Skipped.`);
+            return;
+        }
+
+        const avgTicketsPerDay = tickets / days;
+
+        const ticketPts = currentModule === "events" ? ticketPointsEvents(avgTicketsPerDay) : ticketPoints(avgTicketsPerDay);
+        const frtPts    = currentModule === "events" ? frtAhtPointsEvents(frt)               : frtPoints(frt);
+        const ahtPts    = currentModule === "events" ? frtAhtPointsEvents(aht)               : artPoints(aht);
+        const qaPts     = qaPoints(qa);
+        const ratingPts = ratingPoints(rating);
+        const totalPoints = ticketPts + frtPts + ahtPts + qaPts + ratingPts;
+
+        results.push({
+            name, days, tickets, avgTicketsPerDay, frt, aht, rating, qa,
+            ticketPts, frtPts, ahtPts, ratingPts, qaPts,
+            totalPoints
+        });
+    });
+
+    if(problems.length){
+        errorBox.textContent = problems.join("\n");
+        errorBox.style.display = "block";
+    }
+
+    if(results.length === 0){
+        return;
+    }
+
+    // ── Compute ranks: highest total KPI points first ──
+    const ranked = [...results].sort((a,b)=> b.totalPoints - a.totalPoints);
+    ranked.forEach((r, i)=>{ r.rank = i + 1; });
+
+    results.forEach((r, idx)=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${idx+1}</td>
+            <td>${r.name}</td>
+            <td class="num">${r.days}</td>
+            <td class="num">${r.tickets.toLocaleString("en-PH")}</td>
+            <td class="num">${num(r.avgTicketsPerDay)}</td>
+            <td class="num">${num(r.frt)}</td>
+            <td class="num">${num(r.aht)}</td>
+            <td class="num">${num(r.rating)}</td>
+            <td class="num">${num(r.qa)}</td>
+            <td class="num">${r.ticketPts.toFixed(2)}</td>
+            <td class="num">${r.frtPts.toFixed(2)}</td>
+            <td class="num">${r.ahtPts.toFixed(2)}</td>
+            <td class="num">${r.ratingPts.toFixed(2)}</td>
+            <td class="num">${r.qaPts.toFixed(2)}</td>
+            <td class="num total-cell">${r.totalPoints.toFixed(4)}</td>
+            <td class="num">#${r.rank}</td>
+        `;
+        body.appendChild(tr);
+    });
+
+    const rankBody = document.getElementById("rankBody");
+    rankBody.innerHTML = "";
+    ranked.forEach(r=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>#${r.rank}</td>
+            <td>${r.name}</td>
+            <td class="num total-cell">${r.totalPoints.toFixed(4)}</td>
+        `;
+        rankBody.appendChild(tr);
+    });
+
+    const avgTotalPoints = results.reduce((s,r)=>s+r.totalPoints,0) / results.length;
+    const moduleLabel = currentModule === "events" ? "Events Team" : "All Modules";
+    document.getElementById("summaryBar").innerHTML =
+        `<span>Scored with: <b>${moduleLabel}</b> rules</span>` +
+        `<span><b>${results.length}</b> agent(s) scored</span>` +
+        `<span>Average Total KPI Points: <b>${avgTotalPoints.toFixed(4)}</b></span>`;
+
+    resultsWrap.style.display = "block";
+    lastResults = results;
+    copyBtn.disabled = false;
+}
+
+function copyResults(){
+    if(lastResults.length === 0) return;
+    const header = ["Name","Days Available","Total Tickets","Avg Tickets/Day","Avg FRT","Avg AHT","Rating","QA","Ticket pts","FRT pts","AHT pts","Rating pts","QA pts","Total KPI Points","Rank"].join("\t");
+    const lines = lastResults.map(r => [
+        r.name, r.days, r.tickets, r.avgTicketsPerDay.toFixed(2), r.frt, r.aht, r.rating, r.qa,
+        r.ticketPts.toFixed(2), r.frtPts.toFixed(2), r.ahtPts.toFixed(2), r.ratingPts.toFixed(2), r.qaPts.toFixed(2),
+        r.totalPoints.toFixed(4), r.rank
+    ].join("\t"));
+    const moduleLabel = currentModule === "events" ? "Events Team" : "All Modules";
+    const text = [`Module: ${moduleLabel}`, header, ...lines].join("\n");
+
+    navigator.clipboard.writeText(text).then(()=>{
+        const btn = document.getElementById("copyBtn");
+        const original = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(()=>{ btn.textContent = original; }, 1500);
+    }).catch(()=>{
+        alert("Could not copy automatically. Please select and copy the table manually.");
+    });
+}
+
+function resetAll(){
+    document.getElementById("pasteArea").value = "";
+    document.getElementById("errorBox").style.display = "none";
+    document.getElementById("resultsWrap").style.display = "none";
+    document.getElementById("copyBtn").disabled = true;
+    lastResults = [];
+}
+</script>
+</body>
+</html>
